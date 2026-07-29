@@ -69,6 +69,11 @@ Real money moves. Behave conservatively:
    to limit where funds move.
 4. **Never loop.** `x402_pay` pays a 402 at most once per call. If it still isn't paid, report the
    `reason` — do not retry blindly (you could pay twice).
+   *If you are writing code with `@cryptoapis-io/x402-buyer-sdk` rather than using this tool*, that
+   double-pay risk is solvable: pass `paymentId` (a 16-128 char idempotency id, or a
+   `({requirements}) => id` callback). The facilitator uses it as its dedup key, so the same id settles
+   exactly ONCE however many times it is retried — the only safe way to retry a request whose response
+   you never saw.
 5. **Report every payment.** After a paid call, tell the user what was paid and show `settlement`
    (the tx). Keep a running tally in a long session.
 

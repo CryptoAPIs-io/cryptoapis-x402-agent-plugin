@@ -75,6 +75,15 @@ const result = await runPaymentGate({ paymentHeader: req.headers['x-payment'], a
   buyer did nothing wrong; don't map dependency failures to payment-required.
 - **`settle: false`** verifies only (advisory, rare); default `true` verifies AND settles on-chain.
 - Non-custodial: never add key handling or a signer on the merchant side — the SDK doesn't sign.
+- **Check chain support BEFORE writing the integration** — `facilitator.supported()` needs NO api key
+  (the endpoint is public). It returns `{kinds, extensions, signers}`; confirm the user's target network
+  is in `kinds` rather than discovering at runtime that it is not settleable.
+- **Failure reasons are x402 v2 §9 STANDARD codes** (`invalid_exact_evm_payload_signature`,
+  `insufficient_funds`, `invalid_network`, `invalid_transaction_state`, …), so any error handling you
+  write is portable across x402 facilitators. Refusals the spec does not model — AML, the travel-rule
+  cap, a not-enabled asset — return the standard `invalid_payment_requirements` PLUS an
+  `invalidDetail`/`errorDetail` naming the real cause. **Branch on the standard code; log the detail.**
+  Never branch on the detail: it is diagnostic, not a contract.
 
 ## After integrating
 
