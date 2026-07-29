@@ -73,6 +73,30 @@ key with the **X402_FACILITATOR** feature and a receiving address.
 
 ---
 
+## Discovery — what the facilitator can do, before you commit
+
+Two facilitator endpoints are **public** (no API key), so an agent can inspect capabilities before any
+onboarding:
+
+```bash
+# What can it settle? kinds + implemented extensions + public signer addresses
+curl https://ai.cryptoapis.io/x402/merchant/supported
+
+# What is already for sale behind it? (the x402 "Bazaar", spec §8)
+curl 'https://ai.cryptoapis.io/x402/merchant/discovery/resources?type=http&limit=20'
+```
+
+`signers` is keyed by CAIP-2 **namespace pattern** (`eip155:*`, `solana:*`) — one signer pool per family,
+not per chain. A namespace with an empty array is served *broadcast-only*: the buyer signs and pays their
+own fee.
+
+Failure reasons from `/verify` and `/settle` are the
+[x402 v2 §9](https://github.com/coinbase/x402/blob/main/specs/x402-specification-v2.md) **standard codes**,
+so an agent can branch on them portably. Refusals the spec does not model (AML, travel rule, a
+not-enabled asset) still return a standard code, with the precise cause in `invalidDetail`/`errorDetail`.
+
+---
+
 ## What's inside
 
 | Component | Side | What it does |
