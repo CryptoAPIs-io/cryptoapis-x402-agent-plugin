@@ -57,6 +57,21 @@ export const GET = pay(
   async (req, x402) => Response.json({ paidBy: x402.payer }));
 ```
 
+**An MCP tool** (charging an AI agent, not an HTTP caller) — use the `/mcp` adapter:
+```js
+import { paymentTool } from '@cryptoapis-io/x402-merchant-sdk/mcp';
+const pay = paymentTool({ apiKey, payTo });
+server.registerTool('financial_analysis', schema, pay(
+  'financial_analysis',
+  { network: 'eip155:8453', asset: USDC_BASE, amount: '10000' },
+  async (args) => ({ content: [{ type: 'text', text: analyse(args.ticker) }] })
+));
+```
+Unpaid calls return a tool result with `isError: true` carrying the price; the agent pays and retries
+with `_meta["x402/payment"]`, and the paid result carries the receipt in `_meta["x402/payment-response"]`.
+**Reach for this whenever the thing being monetised is an MCP TOOL** — wrapping it in the Express
+adapter instead would be wrong, since an agent never makes an HTTP request to it.
+
 **Any framework** — use the core directly:
 ```js
 import { createFacilitatorClient, runPaymentGate, buildPaymentRequirements } from '@cryptoapis-io/x402-merchant-sdk';
