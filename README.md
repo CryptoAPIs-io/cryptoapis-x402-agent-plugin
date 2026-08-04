@@ -12,6 +12,11 @@ One plugin, two roles:
 The plugin picks the right side from what you ask — "pay for this endpoint" (buyer) vs. "add payment to my
 API" (merchant).
 
+On **Solana** neither side has to deal with token accounts: an SPL token normally needs an associated
+token account (ATA) on the recipient before it can arrive, and the CryptoAPIs facilitator creates that
+account during settlement and pays its rent. A merchant can use a brand-new Solana address with no SOL
+as `payTo`, and a buyer can pay one, with no setup step on either side.
+
 > Built on standard MCP (`@cryptoapis-io/mcp-x402-pay`) + the merchant SDK
 > (`@cryptoapis-io/x402-merchant-sdk`), so the capability works in any MCP-capable agent (Cursor, Codex, …)
 > and any Node app too.

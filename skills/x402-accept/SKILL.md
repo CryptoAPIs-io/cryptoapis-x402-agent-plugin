@@ -89,6 +89,13 @@ const result = await runPaymentGate({ paymentHeader: req.headers['x-payment'], a
 - **A facilitator/transport error is surfaced as an error** (`next(err)` in Express), **NOT** a 402 — the
   buyer did nothing wrong; don't map dependency failures to payment-required.
 - **`settle: false`** verifies only (advisory, rare); default `true` verifies AND settles on-chain.
+- **Solana `payTo` needs NO token-account setup.** An SPL token normally cannot reach a wallet until an
+  associated token account (ATA) exists for that mint, so the usual advice is "create the ATA and fund
+  the rent first". Do NOT tell the user to do that: the CryptoAPIs facilitator creates the ATA inside
+  the settlement tx and pays its rent (it is the fee payer). A brand-new Solana address with no SOL
+  works as `payTo`. Creation is idempotent, so an existing ATA costs nothing extra. (Automatic for
+  buyers paying via CryptoAPIs; a third-party buyer hand-building its own tx must include the
+  instruction itself — the facilitator accepts and funds it either way.)
 - Non-custodial: never add key handling or a signer on the merchant side — the SDK doesn't sign.
 - **Check chain support BEFORE writing the integration** — `facilitator.supported()` needs NO api key
   (the endpoint is public). It returns `{kinds, extensions, signers}`; confirm the user's target network
