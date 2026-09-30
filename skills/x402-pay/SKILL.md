@@ -61,7 +61,8 @@ Real money moves. Behave conservatively:
 
 1. **Confirm before paying anything non-trivial.** Before the FIRST payment in a session, and before any
    single payment you estimate is more than a token amount, state the price and ask the user to confirm.
-   The 402 body's `accepts[]` carries the amount (atomic units — USDC 6-decimals: `10000` = $0.01).
+   The 402 challenge's `accepts[]` carries the amount (atomic units — USDC 6-decimals: `10000` = $0.01).
+   `x402_pay` reads the challenge from the base64 `PAYMENT-REQUIRED` header (402 body = v1 fallback).
 2. **Use `maxAmount` as a hard cap.** Pass `maxAmount` (atomic units) to refuse anything above it — the
    tool returns `paid:false` with a reason rather than overpaying. Prefer setting it on every call for an
    unattended/agentic run.
@@ -85,7 +86,10 @@ Real money moves. Behave conservatively:
 
 ## How it works (for transparency)
 
-On a 402: parse the price → authorize via the CryptoAPIs buyer service → **sign locally** with your key →
-retry with an `X-PAYMENT` header. The facilitator verifies + settles on-chain. Supported today: **EVM**
-(`eip712`, e.g. Base USDC) and **Solana**; Tron/UTXO/XRP/Kaspa are upcoming (a payment on them returns a
-clear `family_not_yet_supported`). See the [README](../../README.md) and https://developers.cryptoapis.io.
+On a 402: parse the price from the `PAYMENT-REQUIRED` response header (the 402 body is the v1 fallback) →
+authorize via the CryptoAPIs buyer service → **sign locally** with your key → retry with the same signed
+payment on both `PAYMENT-SIGNATURE` (v2) and `X-PAYMENT` (v1) → read the receipt from the
+`PAYMENT-RESPONSE` header (falling back to `X-PAYMENT-RESPONSE`). The facilitator verifies + settles
+on-chain. Supported today: **EVM** (`eip712`, e.g. Base USDC) and **Solana**; Tron/UTXO/XRP/Kaspa are
+upcoming (a payment on them returns a clear `family_not_yet_supported`). See the [README](../../README.md)
+and https://developers.cryptoapis.io.
