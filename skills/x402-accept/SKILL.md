@@ -73,12 +73,25 @@ with `_meta["x402/payment"]`, and the paid result carries the receipt in `_meta[
 adapter instead would be wrong, since an agent never makes an HTTP request to it.
 
 **Any framework** — use the core directly:
+<!-- Verified against @cryptoapis-io/x402-merchant-sdk 0.5.0 at commit 685b12aecc58cfb6f12db7a11be65a585813882b (src/paymentGate.js runPaymentGate). -->
 ```js
 import { createFacilitatorClient, runPaymentGate, buildPaymentRequirements } from '@cryptoapis-io/x402-merchant-sdk';
 const facilitator = createFacilitatorClient({ apiKey });
 const accepts = [buildPaymentRequirements({ network, asset, amount, payTo })];
-const result = await runPaymentGate({ paymentHeader: req.headers['x-payment'], accepts, facilitator });
+// per request (Node lower-cases incoming header names):
+const result = await runPaymentGate({
+  paymentHeader: req.headers['x-payment'],           // v1 buyers send X-PAYMENT
+  signatureHeader: req.headers['payment-signature'], // v2 buyers send PAYMENT-SIGNATURE; it wins when both arrive
+  resource: { url: `https://${req.headers.host}${req.url}` }, // REQUIRED (x402 v2 §5.1.2): the gate throws without it
+  accepts,
+  facilitator,
+});
+// Copy EVERY result.headers entry onto the response, whatever the outcome: a 402 carries the challenge in
+// the PAYMENT-REQUIRED header beside result.body (where a v2 buyer looks for it); a paid response carries
+// the receipt in PAYMENT-RESPONSE.
+for (const [name, value] of Object.entries(result.headers ?? {})) res.setHeader(name, value);
 // result.outcome: 'payment-required' | 'paid' | 'invalid'  → respond accordingly
+//   not 'paid' → send result.status + JSON result.body; 'paid' → run your handler (result.payer, result.settlement)
 ```
 
 ## Options + gotchas (get these right)
