@@ -63,8 +63,8 @@ Then just ask:
 **Guardrails** (the `x402-pay` skill enforces): confirm before non-trivial payments, a `maxAmount` hard
 cap, `allowedNetworks` restriction, never-loop, and a settlement receipt on every paid call. **Non-custodial** — your key signs locally; the CryptoAPIs facilitator settles.
 
-Each payment is paid from your CryptoAPIs Crypto Balance (a small flat fee per payment) — no plan
-needed, and testnets are free up to a daily limit.
+The USDC payment comes from your wallet; a small flat fee per payment is taken from
+your CryptoAPIs Crypto Balance — no plan needed, and testnets are free up to a daily limit.
 
 ---
 

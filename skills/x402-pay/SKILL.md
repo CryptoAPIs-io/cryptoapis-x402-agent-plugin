@@ -76,12 +76,18 @@ Real money moves. Behave conservatively:
    exactly ONCE however many times it is retried — the only safe way to retry a request whose response
    you never saw.
 
-   Each payment is paid from your Crypto Balance. If `x402_pay` returns a refusal reason:
-   - `insufficient_crypto_balance` — the refusal message carries the available and on-hold amounts and
-     the fee; tell the user those figures and ask them to top up their Crypto Balance in the dashboard.
-   - `crypto_balance_unavailable` — tell the user to try again later.
-   - `testnet_daily_limit_reached` — the daily free testnet limit is used up; tell the user to wait for
-     the next UTC day or use mainnet instead.
+   The payment itself comes from the wallet; each payment's fee is taken from the user's Crypto
+   Balance. A refusal can come from two places:
+   - **The user's own refusal**, before anything is signed: `x402_pay` reports the reason with a
+     message that carries the amounts.
+     - `insufficient_crypto_balance` — tell the user the available and on-hold amounts and the fee
+       from the message, and ask them to top up their Crypto Balance in the dashboard.
+     - `crypto_balance_unavailable` — tell the user to try again later.
+     - `testnet_daily_limit_reached` — the daily free testnet limit is used up; tell the user to
+       wait for the next UTC day or use mainnet instead.
+   - **The seller's refusal**: a 402 naming one of these reasons after the payment was offered
+     comes from the seller's own Crypto Balance or limits. It carries no amounts and there is
+     nothing for the user to top up; report it and do not retry in a loop.
 5. **Report every payment.** After a paid call, tell the user what was paid and show `settlement`
    (the tx). Keep a running tally in a long session.
 

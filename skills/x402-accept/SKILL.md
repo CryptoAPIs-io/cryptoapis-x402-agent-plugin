@@ -119,12 +119,12 @@ for (const [name, value] of Object.entries(result.headers ?? {})) res.setHeader(
   cap, a not-enabled asset — return the standard `invalid_payment_requirements` PLUS an
   `invalidDetail`/`errorDetail` naming the real cause. **Branch on the standard code; log the detail.**
   Never branch on the detail: it is diagnostic, not a contract.
-- **Settlement is paid from your Crypto Balance**, and a settlement can be refused with its own
-  reasons. The merchant SDK reports these to you through the `onRefusal` option with `result.detail`
-  (the buyer only sees the reason):
+- **Settlement fees are paid from your Crypto Balance**, and a payment can be refused at verify or
+  settle with its own reasons. The merchant SDK reports these to you through the `onRefusal` option
+  with `result.detail` (the buyer only sees the reason):
   - `insufficient_crypto_balance` — top up the Crypto Balance; the refusal carries the available,
     on-hold and minimum or fee amounts.
-  - `crypto_balance_unavailable` — transient; no action needed from the merchant.
+  - `crypto_balance_unavailable` — the balance service could not be reached; try again later.
   - `testnet_daily_limit_reached` — the daily free testnet limit is used up.
   - `settlement_in_progress` — retry shortly.
   - `price_unavailable` — retry shortly.
