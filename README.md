@@ -37,7 +37,7 @@ as `payTo`, and a buyer can pay one, with no setup step on either side.
 Set your buyer credentials once (they stay out of chat + tool logs):
 
 ```bash
-export CRYPTOAPIS_API_KEY="…"     # CryptoAPIs key with the X402_BUYER feature
+export CRYPTOAPIS_API_KEY="…"     # CryptoAPIs API key with the x402 product enabled
 export X402_WALLET_ID="…"         # wallet RECORD id from POST /wallets (a registry _id, NOT the chain address)
 export X402_PRIVATE_KEY="0x…"     # that wallet's EVM key — signs locally, never sent
 ```
@@ -63,6 +63,9 @@ Then just ask:
 **Guardrails** (the `x402-pay` skill enforces): confirm before non-trivial payments, a `maxAmount` hard
 cap, `allowedNetworks` restriction, never-loop, and a settlement receipt on every paid call. **Non-custodial** — your key signs locally; the CryptoAPIs facilitator settles.
 
+Each payment is paid from your CryptoAPIs Crypto Balance (a small flat fee per payment) — no plan
+needed, and testnets are free up to a daily limit.
+
 ---
 
 ## Selling — charge for your API
@@ -74,7 +77,8 @@ Ask the agent to add payment to your API and it writes the integration using
 > **Agent:** *(installs the SDK, wires `paymentMiddleware`, sets the price, guides env setup)*
 
 The merchant SDK is **non-custodial** (never holds keys) and **zero-dependency**. You'll need a CryptoAPIs
-key with the **X402_FACILITATOR** feature and a receiving address.
+API key with the x402 product enabled and a receiving address. Settlement fees are paid from your
+Crypto Balance — no plan needed, and testnets are free up to a daily limit.
 
 ---
 
