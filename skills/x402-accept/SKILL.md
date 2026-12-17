@@ -20,7 +20,7 @@ it, then runs the handler.
    ships an adapter for each (`/express`, `/hono`, `/next`) over the same core.
 2. **Install:** `npm install @cryptoapis-io/x402-merchant-sdk`.
 3. **Gather the two required inputs from the user** (ask if not provided):
-   - a **CryptoAPIs API key with the `X402_FACILITATOR` feature** → use via `process.env.CRYPTOAPIS_API_KEY`.
+   - a **CryptoAPIs API key with the x402 product enabled** → use via `process.env.CRYPTOAPIS_API_KEY`.
    - the **receiving address** (`payTo`) where funds land.
 4. **Decide the price** per route: `network` (CAIP-2, e.g. `eip155:8453` = Base), `asset` (token
    contract — Base USDC is `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`), `amount` in **atomic units**
@@ -119,10 +119,20 @@ for (const [name, value] of Object.entries(result.headers ?? {})) res.setHeader(
   cap, a not-enabled asset — return the standard `invalid_payment_requirements` PLUS an
   `invalidDetail`/`errorDetail` naming the real cause. **Branch on the standard code; log the detail.**
   Never branch on the detail: it is diagnostic, not a contract.
+- **Settlement fees are paid from your Crypto Balance**, and a payment can be refused at verify or
+  settle with its own reasons. The merchant SDK reports these to you through the `onRefusal` option
+  with `result.detail` (the buyer only sees the reason):
+  - `insufficient_crypto_balance` — top up the Crypto Balance; the refusal carries the available,
+    on-hold and minimum or fee amounts.
+  - `crypto_balance_unavailable` — the balance service could not be reached; try again later.
+  - `testnet_daily_limit_reached` — the daily free testnet limit is used up.
+  - `settlement_in_progress` — retry shortly.
+  - `price_unavailable` — retry shortly.
+  - `sanctioned_address` — the payment is refused; do not retry.
 
 ## After integrating
 
-- Tell the user to set `CRYPTOAPIS_API_KEY` (with the `X402_FACILITATOR` feature).
+- Tell the user to set `CRYPTOAPIS_API_KEY` (an API key with the x402 product enabled).
 - Point them at the buyer side to test paying it: the `x402_pay` tool / `x402-pay` skill in this same
   plugin, or `@cryptoapis-io/x402-buyer-sdk`.
 - Docs: https://developers.cryptoapis.io · x402: https://x402.org

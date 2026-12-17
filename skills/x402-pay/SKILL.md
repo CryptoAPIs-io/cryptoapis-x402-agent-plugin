@@ -27,7 +27,7 @@ The tool needs three credentials, read from env by default (so you never type a 
 
 | Env var | What |
 |---|---|
-| `CRYPTOAPIS_API_KEY` | a CryptoAPIs API key with the **X402_BUYER** feature |
+| `CRYPTOAPIS_API_KEY` | a CryptoAPIs API key with the x402 product enabled |
 | `X402_WALLET_ID` | the buyer-service wallet **record id** from `POST /wallets` (a registry `_id`) — **NOT the on-chain address** (an address → `wallet_not_found`) |
 | `X402_PRIVATE_KEY` | that wallet's EVM private key (signs locally, never sent) |
 
@@ -69,12 +69,25 @@ Real money moves. Behave conservatively:
 3. **Restrict networks** with `allowedNetworks` (e.g. `["eip155:8453"]` for Base only) if the user wants
    to limit where funds move.
 4. **Never loop.** `x402_pay` pays a 402 at most once per call. If it still isn't paid, report the
-   `reason` — do not retry blindly (you could pay twice).
+   `reason` — do not retry blindly (you could pay twice), and never retry a refused payment in a loop.
    *If you are writing code with `@cryptoapis-io/x402-buyer-sdk` rather than using this tool*, that
    double-pay risk is solvable: pass `paymentId` (a 16-128 char idempotency id, or a
    `({requirements}) => id` callback). The facilitator uses it as its dedup key, so the same id settles
    exactly ONCE however many times it is retried — the only safe way to retry a request whose response
    you never saw.
+
+   The payment itself comes from the wallet; each payment's fee is taken from the user's Crypto
+   Balance. A refusal can come from two places:
+   - **The user's own refusal**, before anything is signed: `x402_pay` reports the reason with a
+     message that carries the amounts.
+     - `insufficient_crypto_balance` — tell the user the available and on-hold amounts and the fee
+       from the message, and ask them to top up their Crypto Balance in the dashboard.
+     - `crypto_balance_unavailable` — tell the user to try again later.
+     - `testnet_daily_limit_reached` — the daily free testnet limit is used up; tell the user to
+       wait for the next UTC day or use mainnet instead.
+   - **The seller's refusal**: a 402 naming one of these reasons after the payment was offered
+     comes from the seller's own Crypto Balance or limits. It carries no amounts and there is
+     nothing for the user to top up; report it and do not retry in a loop.
 5. **Report every payment.** After a paid call, tell the user what was paid and show `settlement`
    (the tx). Keep a running tally in a long session.
 
